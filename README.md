@@ -36,6 +36,9 @@ This project targets the **information-structuring layer** of that broader probl
 
 Given a noisy Hebrew battlefield radio transcript (containing ASR-style phonetic corruption, transmission dropouts, military slang, self-corrections, and multiple speakers), extract a **flat, 20-field JSON object** covering patient demographics, injury mechanism/site, vital signs, conditions, treatments administered, and information reliability — matching a schema aligned with IDF Form 101.
 
+![IDF Form 101 (blank template)](assets/form_101_template.png)
+*Figure: IDF Form 101 (blank template) — the paper form this project's schema digitizes.*
+
 **Core constraint**: fields not clearly stated in the transcript must be output as `"unknown"` (or `["unknown"]` for array fields) — a strict zero-hallucination policy, not a best-guess policy.
 
 Example schema fields: `mechanism_of_injury`, `anatomical_site`, `evacuation_priority`, `vital_circulation_status`, `treatment_CAT_applied`, `treatment_medications_given` (array), `information_reliability`. Full schema: [`scheme/JSON_Flat.json`](scheme/JSON_Flat.json).
@@ -94,7 +97,9 @@ Four approaches, all evaluated on the **same 100 held-out test samples**, same m
 | GPT-4 zero-shot | 68.60% | 0.698 | 24 |
 | GPT-4 one-shot | 67.15% | 0.686 | 32 |
 | Phi-3 fine-tuned (QLoRA) | 63.10% | 0.632 | 7 |
-| **AlephBERT Multi-Head (final)** | **79.30%** | **0.807** | 18 |
+| **AlephBERT Multi-Head (final)** | **79.30%** | **0.802** | 16 |
+
+![Model comparison](docs_results/model_comparison.png)
 
 All four numbers come from the exact same 100 `example_id`s, computed by the same evaluation code — a clean, apples-to-apples comparison. Full per-field breakdowns and confusion matrices: [`reports/confusion_matrices/`](reports/confusion_matrices/).
 
@@ -197,7 +202,8 @@ OPENAI_API_KEY=your_openai_api_key_here
 |---|---|---|
 | Data generation | OpenAI API key | `Generator.py` (gpt-4o) / `Generator_additional.py` (gpt-4o-mini, cost-tracked) |
 | GPT-4 baselines | OpenAI API key | `extractor.py`, `extractor_zeroshot.py` — ~100 calls each |
-| Phi-3 fine-tuning | CUDA GPU | 4-bit quantization requires an NVIDIA GPU; see `finetune.ipynb` for a Colab path |
+| Phi-3 fine-tuning | CUDA GPU | 4-bit quantization requires an NVIDIA GPU |
+| Phi-3 inference (no local GPU) | Google Colab | `src/Phi-3/generate_predictions.ipynb` runs inference on an already-trained adapter — a Colab-based alternative to `generate_predictions.py` |
 | BERT training | GPU recommended | `bert_classifie_v3.train()` for discovery runs, `train_production()` for the final model |
 | Evaluation | Nothing extra | `evaluator.py` is pure Python, runs on any already-generated prediction file |
 
