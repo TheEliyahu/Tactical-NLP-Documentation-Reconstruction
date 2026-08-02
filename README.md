@@ -118,7 +118,7 @@ The BERT classifier went through five documented iterations, each testing a spec
 |---|---|---|---|
 | Original | 10 fixed epochs, no validation | 72.45% | baseline |
 | v2 | Split `treatment_CAT_time` into hour+minute heads; added validation split + early stopping; class-weighted loss | 77.90–78.55% | **kept** — early stopping was the main driver |
-| v3 | `vital_oxygen_saturation` moved from classification to a regression head (MSE) | **79.90%** | **kept — final model** |
+| v3 | `vital_oxygen_saturation` moved from classification to a regression head (MSE) | **79.30%** | **kept — final model** |
 | v4 | Added `pos_weight` to multilabel BCE loss (medications/procedures) | 77.45% | rejected — hallucinations roughly doubled (18→38) |
 | v5 | Softened v4's weighting + raised decision threshold | 76.75–78.90% | rejected — did not beat v3 |
 | v3 + 50 extra samples | Same v3 architecture, +50 `gpt-4o-mini`-generated samples | 78.90% | **null result** — within the test set's statistical noise floor |
