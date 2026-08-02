@@ -40,7 +40,7 @@ from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warm
 
 BACKBONE = "onlplab/alephbert-base"
 TRAIN_PATH = "data/train_split_raw_450.json"
-OUTPUT_DIR = "./bert-battlefield-classifier"
+OUTPUT_DIR = "./bert-battlefield-classifier-v3-production"
 
 CATEGORICAL_FIELDS = [
     "patient_gender", "mechanism_of_injury", "anatomical_site", "evacuation_priority",
