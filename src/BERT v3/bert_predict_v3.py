@@ -4,7 +4,7 @@ from transformers import AutoTokenizer
 
 from bert_classifie_v3 import MultiHeadExtractor, predict
 
-OUTPUT_DIR = "./bert-battlefield-classifier"
+OUTPUT_DIR = "./bert-battlefield-classifier-v3-production"
 TEST_PATH = "data/test_dataset.jsonl"
 RESULT_PATH = "data/evaluated_dataset_bert_v3_450_full.json"
 
