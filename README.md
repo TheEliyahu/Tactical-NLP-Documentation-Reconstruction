@@ -94,7 +94,7 @@ Four approaches, all evaluated on the **same 100 held-out test samples**, same m
 | GPT-4 zero-shot | 68.60% | 0.698 | 24 |
 | GPT-4 one-shot | 67.15% | 0.686 | 32 |
 | Phi-3 fine-tuned (QLoRA) | 63.10% | 0.632 | 7 |
-| **AlephBERT Multi-Head (final)** | **79.90%** | **0.807** | 18 |
+| **AlephBERT Multi-Head (final)** | **79.30%** | **0.807** | 18 |
 
 All four numbers come from the exact same 100 `example_id`s, computed by the same evaluation code — a clean, apples-to-apples comparison. Full per-field breakdowns and confusion matrices: [`reports/confusion_matrices/`](reports/confusion_matrices/).
 
