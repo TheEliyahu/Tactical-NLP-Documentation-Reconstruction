@@ -24,6 +24,12 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 │   ├── evaluated_dataset_*.json                   # raw model predictions per approach
 │   └── final_scored_dataset_*.json                # scored predictions + per-field metrics
 │
+├── docs_results/
+│   └── model_comparison.png     # results chart embedded in README §6
+│
+├── assets/
+│   └── form_101_template.png    # blank IDF Form 101 reference, embedded in README §2
+│
 ├── presentations/
 │   ├── Battlefield_NLP_Presentation.pdf
 │   └── Battlefield_NLP_Presentation.pptx
@@ -58,8 +64,9 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
     │   └── evaluator_zeroshot.py     # calls evaluator.py with zero-shot's paths
     │
     ├── Phi-3/
-    │   ├── finetune.py               # QLoRA fine-tuning
-    │   └── generate_predictions.py   # inference over the 100-sample test set
+    │   ├── finetune.py                    # QLoRA fine-tuning
+    │   ├── generate_predictions.py        # inference over the 100-sample test set
+    │   └── generate_predictions.ipynb     # Colab-based inference (no local GPU needed)
     │
     └── QA/
         └── validator.py              # schema + distribution checks on the 500-sample dataset
