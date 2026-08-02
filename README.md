@@ -178,7 +178,7 @@ The BERT classifier went through five documented iterations, each testing a spec
 | `src/data_pipeline/generator.py` | synthetic transcript generation (GPT-4) |
 | `src/data_pipeline/prepare_test_set.py` | 400/100 train/test split, leakage-safe |
 | `src/data_pipeline/prepare_data.py` | formats the train split for Phi-3 |
-| `src/data_pipeline/config.py` | design reference for the schema/noise rules — **not imported by anything** |
+| `docs/design_reference.py` | design reference for the schema/noise rules, not part of the pipeline — **lives outside `src/` because nothing imports it** |
 | `src/gpt4/extractor.py` / `extractor_zeroshot.py` | GPT-4 one-shot / zero-shot baselines |
 | `src/phi3/finetune.py` / `generate_predictions.py` | Phi-3 QLoRA fine-tuning and inference |
 | `src/bert_v3/bert_classifier_v3.py` / `bert_predict_v3.py` | **final model** (§8) and its inference |

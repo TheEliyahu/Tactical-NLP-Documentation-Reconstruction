@@ -16,7 +16,8 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 ├── bert-battlefield-classifier-v3-production/    # final BERT checkpoint — INCOMPLETE, see Notes
 │   ├── config.json
 │   ├── heads.pt
-│   └── label_vocab.json
+│   ├── label_vocab.json
+│   └── tokenizer_config.json     # tokenizer.json / model.safetensors still missing
 │
 ├── lora-battlefield-model/                       # Phi-3 + QLoRA adapter (63.10% accuracy)
 │   └── checkpoint-100/
@@ -28,6 +29,9 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 │   ├── test_dataset.jsonl                        # 100 held-out test samples
 │   ├── evaluated_dataset_*.json                  # raw model predictions per approach
 │   └── final_scored_dataset_*.json               # scored predictions + per-sample metrics
+│
+├── docs/
+│   └── design_reference.py       # schema/noise design notes — not imported by anything
 │
 ├── assets/
 │   └── form_101_template.png     # blank IDF Form 101 reference, embedded in README §2
@@ -56,7 +60,6 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
     │   └── bert_evaluator_v3.py     # calls evaluator.py with BERT's paths
     │
     ├── data_pipeline/
-    │   ├── config.py                # design reference only — imported by nothing
     │   ├── generator.py             # synthetic transcript generation (GPT-4)
     │   ├── prepare_test_set.py      # 80/20 train/test split (400/100), leakage-checked
     │   └── prepare_data.py          # formats the 400 train samples for Phi-3
@@ -102,19 +105,14 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 
 ## Notes
 
-- **The v3 checkpoint is incomplete.** `bert-battlefield-classifier-v3-production/`
-  contains `config.json`, `heads.pt` and `label_vocab.json`, but not the encoder
-  weights (`model.safetensors`) or the tokenizer files. `bert_predict_v3.py`
-  therefore cannot load the final model from a fresh clone; retraining with
+- **The v3 checkpoint is still incomplete.** `bert-battlefield-classifier-v3-production/`
+  has `config.json`, `heads.pt`, `label_vocab.json` and now `tokenizer_config.json`,
+  but is still missing the tokenizer's vocabulary file (`tokenizer.json`, needed by
+  `AutoTokenizer.from_pretrained`) and the encoder weights (`model.safetensors`,
+  needed by `AutoModel.from_pretrained`). `bert_predict_v3.py` therefore still
+  cannot load the final model from a fresh clone; retraining with
   `train_production()` recreates a loadable checkpoint. The committed BERT
   predictions and scores are unaffected.
-- **Model checkpoints are committed even though `.gitignore` lists them.** Both
-  `bert-battlefield-classifier-v3-production/` and `lora-battlefield-model/` are
-  named in `.gitignore` but were force-added, so they are tracked. The LoRA folder
-  is ~20 MB and includes optimizer/RNG state from `checkpoint-100/` that is only
-  useful for resuming training. Either untrack them (and note that the models must
-  be supplied separately) or drop them from `.gitignore` — the current state
-  contradicts itself.
 - Earlier BERT iterations (v2, v4, v5), the `gpt-4o-mini` generator variant and
   the 450-sample split are documented with results in `README.md` §8 but are not
   included here — only the final model (v3) ships as runnable code.

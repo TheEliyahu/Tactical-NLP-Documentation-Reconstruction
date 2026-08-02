@@ -5,10 +5,12 @@ distributions, and rules for the extraction system.
 
 SCOPE — read this before using anything below as ground truth:
 
-This module is *documentation, not configuration*. Nothing in the repository
-imports it; generator.py hard-codes its own sampling logic and its own
-DATASET_SIZES, and the extractors hard-code their own TARGET_SCHEMA. Editing a
-value here therefore changes nothing at runtime.
+This module is *documentation, not configuration* — that's why it lives in
+docs/ rather than src/: nothing in the repository imports it, generator.py
+hard-codes its own sampling logic and its own DATASET_SIZES, and the
+extractors hard-code their own TARGET_SCHEMA. Editing a value here therefore
+changes nothing at runtime; it is kept as executable-looking Python only
+because that was the original authoring format, not because anything runs it.
 
 The value sets below have been corrected to match what generator.py actually
 produces and what data/battlefield_dataset.json actually contains (verified by

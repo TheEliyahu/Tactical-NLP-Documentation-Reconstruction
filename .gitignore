@@ -4,18 +4,23 @@
 openai_api_key.txt
 
 # === Model checkpoints & weights (large binaries, don't belong in git) ===
+# Rejected/discovery-run variants stay out of git entirely. The two checkpoints
+# actually shipped with this repo — bert-battlefield-classifier-v3-production/
+# (final BERT model) and lora-battlefield-model/ (Phi-3 adapter) — are tracked
+# deliberately (see README §11/§12, STRUCTURE.md) and explicitly un-ignored
+# below, so `git status`/`git check-ignore` don't disagree with what's committed.
 bert-battlefield-classifier/
 bert-battlefield-classifier-production/
-bert-battlefield-classifier-v3-production/
 bert-battlefield-classifier-v3-450-production/
 bert-battlefield-classifier-v4/
 bert-battlefield-classifier-v4-production/
 bert-battlefield-classifier-v5-production/
-lora-battlefield-model/
 *.safetensors
 *.pt
 *.bin
 optimizer.zip
+!bert-battlefield-classifier-v3-production/**
+!lora-battlefield-model/**
 
 # === Python ===
 __pycache__/
