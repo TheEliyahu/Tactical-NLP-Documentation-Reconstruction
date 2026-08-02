@@ -1,0 +1,25 @@
+{
+  "patient_gender": "string (male / female / unknown)",
+  "mechanism_of_injury": "string (gunshot / shrapnel / blast / burn / blunt_trauma / penetrating_trauma / amputation / unknown)",
+  "anatomical_site": "string (head / neck / chest / abdomen / right_arm / left_arm / right_leg / left_leg / back / pelvis / multiple / unknown)",
+  "evacuation_priority": "string (not immediate / immediate / unknown)",
+  "vital_circulation_status": "string (stable / weak_pulse / absent_pulse / unknown)",
+  "vital_respiratory_status": "string (normal / labored / absent / unknown)",
+  "vital_oxygen_saturation": "string (integer value as string / unknown)",
+  "vital_avpu_scale": "string (A / V / P / U / unknown)",
+  
+  "condition_airway_injury": "string (yes / no / unknown)",
+  "condition_breathing_injury": "string (yes / no / unknown)",
+  "condition_shock": "string (yes / no / unknown)",
+
+  "treatment_exposure_and_warming_applied": "string (yes / no / unknown)",
+  "treatment_splint_applied": "string (yes / no / unknown)",
+  "treatment_spine_immobilization_applied": "string (yes / no / unknown)",
+  
+  "treatment_CAT_applied": "string (yes / no / unknown)",
+  "treatment_CAT_time": "string (HH:MM / unknown)",
+  "treatment_hemostatic_dressing_applied": "string (yes / no / unknown)",
+  "treatment_medications_given": "array of strings (TXA / blood_bag / saline / morphine / hartmann_solution / ketamine / acamol / actiq / metronidazole/ ceftriaxone / adrenaline / plasma / unknown)",
+  "treatment_procedures_performed": "array of strings (airway / intubation / coniotomy / oxygen / needle/ chest_tube / unknown)",
+  "information_reliability": "string (confirmed / uncertain / conflicting / unknown)"
+}

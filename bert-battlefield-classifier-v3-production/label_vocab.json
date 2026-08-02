@@ -1,0 +1,205 @@
+{
+  "patient_gender": [
+    "female",
+    "male",
+    "unknown"
+  ],
+  "mechanism_of_injury": [
+    "amputation",
+    "blast",
+    "blunt_trauma",
+    "burn",
+    "gunshot",
+    "penetrating_trauma",
+    "shrapnel",
+    "unknown"
+  ],
+  "anatomical_site": [
+    "abdomen",
+    "back",
+    "chest",
+    "head",
+    "left_arm",
+    "left_leg",
+    "multiple",
+    "neck",
+    "pelvis",
+    "right_arm",
+    "right_leg",
+    "unknown"
+  ],
+  "evacuation_priority": [
+    "immediate",
+    "not immediate",
+    "unknown"
+  ],
+  "vital_circulation_status": [
+    "absent_pulse",
+    "stable",
+    "unknown",
+    "weak_pulse"
+  ],
+  "vital_respiratory_status": [
+    "absent",
+    "labored",
+    "normal",
+    "unknown"
+  ],
+  "vital_avpu_scale": [
+    "A",
+    "P",
+    "U",
+    "V",
+    "unknown"
+  ],
+  "condition_airway_injury": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "condition_breathing_injury": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "condition_shock": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "treatment_exposure_and_warming_applied": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "treatment_splint_applied": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "treatment_spine_immobilization_applied": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "treatment_CAT_applied": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "treatment_hemostatic_dressing_applied": [
+    "no",
+    "unknown",
+    "yes"
+  ],
+  "information_reliability": [
+    "confirmed",
+    "conflicting",
+    "uncertain",
+    "unknown"
+  ],
+  "treatment_medications_given": [
+    "TXA",
+    "actiq",
+    "hartmann_solution",
+    "morphine",
+    "plasma",
+    "unknown"
+  ],
+  "treatment_procedures_performed": [
+    "airway",
+    "intubation",
+    "needle",
+    "unknown"
+  ],
+  "treatment_CAT_hour": [
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "unknown"
+  ],
+  "treatment_CAT_minute": [
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "unknown"
+  ]
+}

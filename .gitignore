@@ -1,0 +1,34 @@
+# === Secrets — NEVER commit these ===
+.env
+*.key
+openai_api_key.txt
+
+# === Model checkpoints & weights (large binaries, don't belong in git) ===
+bert-battlefield-classifier/
+bert-battlefield-classifier-production/
+bert-battlefield-classifier-v3-production/
+bert-battlefield-classifier-v3-450-production/
+bert-battlefield-classifier-v4/
+bert-battlefield-classifier-v4-production/
+bert-battlefield-classifier-v5-production/
+lora-battlefield-model/
+*.safetensors
+*.pt
+*.bin
+optimizer.zip
+
+# === Python ===
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# === Not relevant to this project ===
+.gradio/
+
+# === Junk / test files ===
+synctest*.txt
+structure.txt
+
+# === Local archive from reorganize_project.py (junk, invalid files, v2/v5 code+data) ===
+_archive/

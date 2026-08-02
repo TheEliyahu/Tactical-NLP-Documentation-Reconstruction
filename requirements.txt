@@ -1,0 +1,17 @@
+# --- Shared / evaluation ---
+matplotlib
+
+# --- OpenAI baselines (extractor.py, extractor_zeroshot.py) and data generation (Generator.py) ---
+openai
+tqdm
+
+# --- Phi-3 fine-tuning (finetune.py) and inference (generate_predictions.py) ---
+torch
+transformers
+peft
+trl
+datasets
+bitsandbytes   # required by transformers.BitsAndBytesConfig for 4-bit quantization -- CUDA GPU only
+
+# --- BERT classifier (bert_classifier_v3.py) ---
+# torch and transformers already listed above cover this too
