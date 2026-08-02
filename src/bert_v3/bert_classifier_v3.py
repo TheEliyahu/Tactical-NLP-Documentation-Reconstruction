@@ -3,9 +3,9 @@ v3:
 
 vital_oxygen_saturation moves from a 24-way classification head to a
 single-output REGRESSION head (MSE loss), per the same "jointly estimate a
-regression variable and classification variables" pattern taught in
-1101_MLConcepts.pptx ("house price (regression) and type of sale
-(classification)").
+regression variable and classification variables" pattern taught in the course
+lecture slides (1101_MLConcepts.pptx, course material — not part of this
+repository): "house price (regression) and type of sale (classification)".
 
 Why: measured field accuracy was 87% (GPT-4 one-shot) / 70% (Phi-3) but only
 9-18% across every BERT classification-head variant tried so far -- and this
@@ -18,7 +18,7 @@ every wrong class was penalized identically. Regression preserves that
 ordering.
 
 Value is min-max normalized to roughly [0, 1] (using the known 75-100 range
-from Generator.py) before MSE, purely so this loss term sits on a comparable
+from generator.py) before MSE, purely so this loss term sits on a comparable
 scale to the cross-entropy terms in the summed multi-task loss -- otherwise
 raw MSE on 75-100 values (up to 625) would dwarf every other head's
 contribution to the gradient.
@@ -38,9 +38,22 @@ from pathlib import Path
 from torch.utils.data import Dataset, DataLoader
 from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
+# Project root is two levels up from this file (src/bert_v3/<file>.py), so paths
+# work regardless of the current working directory the script is launched from.
+ROOT = Path(__file__).resolve().parents[2]
+
 BACKBONE = "onlplab/alephbert-base"
-TRAIN_PATH = "data/train_split_raw_450.json"
-OUTPUT_DIR = "./bert-battlefield-classifier-v3-production"
+
+# The 400-sample train-only split produced by prepare_test_set.py — this is the
+# split the final v3 model reported in README §8 was trained on. (The +50-sample
+# data-scaling experiment used a separate 450-sample file that is not shipped in
+# this repo; see README §8's "v3 + 50 extra samples" row, a null result.)
+TRAIN_PATH = ROOT / "data" / "train_split_raw.json"
+
+# Discovery/early-stopping runs write here; train_production() writes to the
+# directory that actually ships with the repo. Both are listed in .gitignore.
+OUTPUT_DIR = ROOT / "bert-battlefield-classifier"
+PRODUCTION_DIR = ROOT / "bert-battlefield-classifier-v3-production"
 
 CATEGORICAL_FIELDS = [
     "patient_gender", "mechanism_of_injury", "anatomical_site", "evacuation_priority",
@@ -62,7 +75,11 @@ MINUTE_VALUES = [f"{m:02d}" for m in range(60)] + ["unknown"]
 
 # --- Regression field ---
 REGRESSION_FIELD = "vital_oxygen_saturation"
-REGRESSION_RANGE = (75, 100)  # matches Generator.py's random.randint bounds exactly
+# Envelope of the two ranges generator.py samples from: randint(75, 92) when
+# respiratory status is abnormal, randint(95, 100) when it is normal. Nothing is
+# ever generated in 93-94, but the head is a plain scalar regression so the gap
+# costs nothing — only the outer bounds matter for the normalization.
+REGRESSION_RANGE = (75, 100)
 
 ALL_HEAD_FIELDS = CATEGORICAL_FIELDS + [HOUR_FIELD, MINUTE_FIELD]  # cross-entropy heads
 CLASS_WEIGHT_CAP = 5.0
@@ -388,7 +405,7 @@ def train(
 
 def train_production(
     train_path=TRAIN_PATH,
-    output_dir="./bert-battlefield-classifier-production",
+    output_dir=PRODUCTION_DIR,
     epochs=23,
     batch_size=8,
     lr=2e-5,

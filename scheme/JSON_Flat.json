@@ -19,7 +19,7 @@
   "treatment_CAT_applied": "string (yes / no / unknown)",
   "treatment_CAT_time": "string (HH:MM / unknown)",
   "treatment_hemostatic_dressing_applied": "string (yes / no / unknown)",
-  "treatment_medications_given": "array of strings (TXA / blood_bag / saline / morphine / hartmann_solution / ketamine / acamol / actiq / metronidazole/ ceftriaxone / adrenaline / plasma / unknown)",
-  "treatment_procedures_performed": "array of strings (airway / intubation / coniotomy / oxygen / needle/ chest_tube / unknown)",
+  "treatment_medications_given": "array of strings (TXA / plasma / hartmann_solution / morphine / actiq / unknown)",
+  "treatment_procedures_performed": "array of strings (airway / intubation / needle / unknown)",
   "information_reliability": "string (confirmed / uncertain / conflicting / unknown)"
 }

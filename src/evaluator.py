@@ -65,16 +65,25 @@ def evaluate_pipeline(
     """
     Evaluate a scored dataset (list of samples with ground_truth/target_output).
 
-    matrix_dir: where to save confusion matrix PNGs. Defaults to
-        reports/confusion_matrices — pass a distinct directory (e.g. a
-        'baseline' subfolder) when scoring a different model/run so outputs
-        don't overwrite each other.
+    matrix_dir: where to save confusion matrix PNGs. Always pass a distinct
+        per-run subfolder of reports/confusion_matrices so runs don't overwrite
+        each other's PNGs.
+
+    In normal use you don't call this with defaults — each model has a thin
+    runner that passes its own paths explicitly:
+        src/gpt4/evaluator_baseline.py     (GPT-4 one-shot)
+        src/gpt4/evaluator_zeroshot.py     (GPT-4 zero-shot)
+        src/phi3/evaluator_finetuned.py    (Phi-3 QLoRA)
+        src/bert_v3/bert_evaluator_v3.py   (BERT v3, final)
+    The defaults below just mirror the Phi-3 run so the module stays runnable
+    on its own.
+
     label_prefix: prepended to console report + matrix titles, so it's clear
         which run (e.g. "Baseline" vs "Fine-Tuned") the numbers belong to.
     """
     input_path = str(input_path) if input_path else str(ROOT / "data" / "evaluated_dataset_finetuned.json")
     output_path = str(output_path) if output_path else str(ROOT / "data" / "final_scored_dataset_finetuned.json")
-    matrix_dir = str(matrix_dir) if matrix_dir else str(ROOT / "reports" / "confusion_matrices")
+    matrix_dir = str(matrix_dir) if matrix_dir else str(ROOT / "reports" / "confusion_matrices" / "finetuned")
 
     if not os.path.exists(input_path):
         print(f"Error: {input_path} not found.")
@@ -85,6 +94,23 @@ def evaluate_pipeline(
 
     label = f"[{label_prefix}] " if label_prefix else ""
     print(f"{label}Starting deep evaluation on {len(dataset)} samples...\n")
+
+    # Guard against the failure mode that produced this project's original
+    # bogus 97.90% (README §7). Matching is done on gt.get(key, "unknown") vs
+    # pred.get(key, "unknown"), so a sample whose ground_truth is empty or
+    # missing scores a PERFECT 100% on every field — "unknown" == "unknown" —
+    # and silently inflates the run. The corrupted file that caused the
+    # incident looked exactly like this. It stayed possible after that fix, so
+    # it is checked for explicitly here rather than left to be rediscovered.
+    n_empty_gt = sum(1 for s in dataset if not s.get("ground_truth"))
+    if n_empty_gt:
+        print("!" * 75)
+        print(f"{label}WARNING: {n_empty_gt}/{len(dataset)} samples have an empty or missing")
+        print("  'ground_truth'. Those samples score 100% on every field by default-matching")
+        print("  ('unknown' == 'unknown') and will inflate every metric below.")
+        print("  This is the exact defect behind the invalid 97.90% in README section 7.")
+        print("  Fix the input file before trusting these numbers.")
+        print("!" * 75 + "\n")
     field_metrics = defaultdict(lambda: {"TP": 0, "FP": 0, "FN": 0, "ExactMatch": 0})
     total_hallucinations = 0
 
@@ -240,9 +266,9 @@ def evaluate_pipeline(
     print(f"{label}Global outcome matrix saved to '{matrix_dir}/{global_matrix_name}'.\n")
 
     # ----------------------------------------------------
-    # Per-sample scores (restores metadata.scores.* expected by
-    # analyze_errors.py, computed correctly per sample this time — not
-    # copy-pasted between baseline/fine-tuned runs).
+    # Per-sample scores, written into metadata.scores.* on each sample of the
+    # output file. Computed per sample rather than copy-pasted between the
+    # baseline and fine-tuned runs, which is what an earlier version did.
     # ----------------------------------------------------
     for sample in dataset:
         gt = sample.get("ground_truth", {})
@@ -321,6 +347,9 @@ def evaluate_pipeline(
         "mean_accuracy": avg_acc,
         "macro_f1": avg_f1,
         "hallucinations": total_hallucinations,
+        # Non-zero means the numbers above are inflated — see the warning block
+        # at the top of this function.
+        "n_empty_ground_truth": n_empty_gt,
     }
 
 if __name__ == "__main__":

@@ -66,13 +66,13 @@ Train/test split (seed=42, leakage-checked)
 
 ## 4. Dataset
 
-All data is **synthetic** — no real battlefield medical transcripts exist in accessible form, so a generation pipeline (`src/Generator.py`) produces paired (ground-truth profile, noisy Hebrew transcript) samples:
+All data is **synthetic** — no real battlefield medical transcripts exist in accessible form, so a generation pipeline (`src/data_pipeline/generator.py`) produces paired (ground-truth profile, noisy Hebrew transcript) samples:
 
 1. A clinical profile is sampled from a constrained attribute space (injury mechanism, site, vitals, treatments) with clinically consistent rules (e.g., amputation → immediate evacuation priority).
 2. GPT-4 converts the profile into a chaotic Hebrew radio dialogue, injecting transmission noise (`[רעש סטטי]`, `[קטיעה בקשר]`), phonetic ASR-style corruption, military slang, and self-corrections — at one of three noise levels (Clean / Medium / High).
 3. Every generated sample is schema-validated before acceptance (`validate_sample_quality`).
 
-**500** samples generated this way, split **400 train / 100 test** (fixed `random.seed(42)`, zero verbatim overlap — verified directly against the data files, not just in code). An additional **50 samples** were generated later with `gpt-4o-mini` (`src/Generator_additional.py`) to test whether more training data would help; see §8.
+**500** samples generated this way, split **400 train / 100 test** (fixed `random.seed(42)`, zero verbatim overlap — verified directly against the data files, not just in code). An additional **50 samples** were generated later with `gpt-4o-mini` to test whether more training data would help; see §8. That experiment's generator variant and its 450-sample split are **not shipped in this repository** — only its result is reported.
 
 | | Count |
 |---|---|
@@ -85,10 +85,10 @@ All data is **synthetic** — no real battlefield medical transcripts exist in a
 
 Four approaches, all evaluated on the **same 100 held-out test samples**, same methodology (`src/evaluator.py`):
 
-1. **GPT-4 zero-shot** (`src/extractor_zeroshot.py`) — rules + schema only, no example.
-2. **GPT-4 one-shot** (`src/extractor.py`) — same rules, plus one worked example in the prompt.
-3. **Phi-3-mini-4k-instruct, fine-tuned with QLoRA/PEFT** (`src/finetune.py`) — generative decoder-only approach; produces the JSON directly as text.
-4. **AlephBERT Multi-Head Classifier** (`src/bert_classifie_v3.py`) — one classification head per field on top of a shared Hebrew BERT encoder; non-generative by construction.
+1. **GPT-4 zero-shot** (`src/gpt4/extractor_zeroshot.py`) — rules + schema only, no example.
+2. **GPT-4 one-shot** (`src/gpt4/extractor.py`) — same rules, plus one worked example in the prompt.
+3. **Phi-3-mini-4k-instruct, fine-tuned with QLoRA/PEFT** (`src/phi3/finetune.py`) — generative decoder-only approach; produces the JSON directly as text.
+4. **AlephBERT Multi-Head Classifier** (`src/bert_v3/bert_classifier_v3.py`) — one classification head per field on top of a shared Hebrew BERT encoder; non-generative by construction.
 
 ## 6. Results
 
@@ -99,11 +99,16 @@ Four approaches, all evaluated on the **same 100 held-out test samples**, same m
 | Phi-3 fine-tuned (QLoRA) | 63.10% | 0.632 | 7 |
 | **AlephBERT Multi-Head (final)** | **79.30%** | **0.802** | 16 |
 
-![Model comparison](docs_results/model_comparison.png)
+![Model comparison](reports/model_comparison.png)
+*Figure: the §6 table as three panels. Regenerate with `python src/make_model_comparison.py` — it re-runs `evaluator.py` over the committed prediction files rather than hard-coding the numbers, so the figure cannot drift from the table.*
 
-All four numbers come from the exact same 100 `example_id`s, computed by the same evaluation code — a clean, apples-to-apples comparison. Full per-field breakdowns and confusion matrices: [`reports/confusion_matrices/`](reports/confusion_matrices/).
+All four numbers come from the exact same 100 `example_id`s, computed by the same evaluation code — a clean, apples-to-apples comparison (verified: the four prediction files carry an identical `example_id` set, matching `data/test_dataset.jsonl` exactly). Full per-field breakdowns and confusion matrices: [`reports/confusion_matrices/`](reports/confusion_matrices/).
 
 **Statistical caveat**: with n=100 test samples, the 95% confidence interval on an accuracy figure around 70–80% is roughly **±8 percentage points**. Differences smaller than that (e.g., between several of the BERT iterations below) should not be over-interpreted as real effects.
+
+**How to read the two metric columns**: they are less independent than they look. For the 18 single-value fields the evaluator counts a mismatch as both a false positive and a false negative, which makes precision, recall and accuracy identical — so per-field F1 *equals* per-field accuracy for those fields, and the Macro F1 column differs from the accuracy column only through the two array-valued fields (`treatment_medications_given`, `treatment_procedures_performed`). The two columns are consistent across all four models, so the comparison stands, but Macro F1 here should not be read as adding precision/recall information for most of the schema.
+
+**Phi-3's hallucination count needs an asterisk**: 17 of its 100 outputs were not parseable as JSON at all, and the evaluator maps a missing field to `"unknown"`. A sample the model never answered therefore cannot register a hallucination, which is part of why Phi-3's count (7) is the lowest in the table. Normalizing to the 83 samples it actually produced output for, it is still the lowest (0.084 hallucinations/sample vs 0.16 for BERT and 0.24–0.32 for GPT-4), so the qualitative conclusion holds — but the raw count flatters it. The same 17 failures also make its 63.10% a blend of two regimes: **75.2%** of fields correct on the 83 parsed samples, and near-total loss (3.8%) on the 17 it failed to emit.
 
 ## 7. Data Quality Incident (disclosed, not hidden)
 
@@ -114,6 +119,8 @@ An early version of this project reported **97.90%** accuracy for the fine-tuned
 - **A corrupted evaluation file** (`ground_truth` empty, unrelated output schema) that produced meaningless inflated scores through the evaluator's `unknown == unknown` default-matching behavior.
 
 All three were found, fixed, and verified against the actual data (not just the code). The corrected fine-tuned-model number is 63.10% — see §6. This is disclosed here deliberately: it materially changed the project's headline conclusion, and the fix (and how it was found) is itself part of the project's methodology.
+
+**A fourth issue of the same class, found later during an audit of the repository itself:** `prepare_test_set.py` was not reproducible. It seeds `random.seed(42)`, but `shuffle` is only deterministic for a fixed input *order*, and `generator.py` writes samples in `concurrent.futures.as_completed` order — which varies between runs. Re-running the split script against the committed dataset produced a completely different 400/100 partition, of which **82 of the 100 "held-out" test samples were in the previous training set**. The split currently committed is itself clean (verified: zero `example_id` and zero verbatim-transcript overlap, and all four prediction files score exactly the committed test set), so no reported number is affected — but anyone re-running the pipeline and retraining would have silently reproduced the original leakage bug. Fixed by sorting on `example_id` before shuffling, so the split is a function of dataset content rather than of file order, plus a guard that refuses to overwrite an existing split without `--force`.
 
 ## 8. BERT Improvement Journey
 
@@ -136,6 +143,7 @@ The BERT classifier went through five documented iterations, each testing a spec
 - **More training data (400→450) did not measurably help**, and the difference observed is within the test set's statistical noise floor (§6) — a genuine null result, not a bug.
 - **Zero-shot ≈ one-shot** for the GPT-4 baseline (68.60% vs 67.15%) — the one worked example helped mainly on judgment-heavy binary fields (e.g., `treatment_splint_applied`), not on fields where the answer is read directly off the text.
 - **Non-generative extraction (BERT) outperformed generative extraction (Phi-3) overall**, but generative approaches remain structurally better on exact-value fields (§8) — the two failure modes are complementary, not one architecture dominating the other everywhere.
+- **Output-format reliability is itself a differentiator.** BERT and both GPT-4 baselines returned a complete, schema-shaped object for all 100 samples by construction or by API contract; the fine-tuned Phi-3 returned unparseable output on 17 of 100 (§6). For a form-filling task this is a first-class failure mode, not a parsing detail — a classification-head model cannot fail this way at all.
 
 ## 10. Limitations
 
@@ -149,25 +157,35 @@ The BERT classifier went through five documented iterations, each testing a spec
 ```
 .
 ├── README.md
-├── scheme/              # JSON schema definitions
-├── src/                 # All source code (see below)
-├── data/                # Generated datasets, splits, and evaluation outputs
-└── reports/
-    └── confusion_matrices/   # Per-field confusion matrices for every model/run
+├── STRUCTURE.md                  # detailed layout + the constraints that pin it
+├── requirements.txt
+├── scheme/                       # JSON schema definition
+├── data/                         # generated dataset, splits, predictions, scores
+├── reports/
+│   ├── model_comparison.png      # the §6 figure
+│   └── confusion_matrices/       # per-field matrices, one folder per model
+├── assets/                       # Form 101 reference image
+├── presentations/
+└── src/                          # all source code (see below)
 ```
 
-`src/` highlights:
-- `Generator.py` / `Generator_additional.py` — synthetic data generation
-- `prepare_test_set.py` / `prepare_data.py` — train/test split, leakage-safe
-- `extractor.py` / `extractor_zeroshot.py` — GPT-4 one-shot / zero-shot baselines
-- `finetune.py` — Phi-3 QLoRA fine-tuning
-- `bert_classifie.py` — original (pre-improvement) BERT baseline
-- `bert_classifie_v3.py` / `bert_predict_v3.py` — **final model** (§8)
-- `bert_classifie_v4.py` / `bert_predict_v4.py` — one documented negative-result experiment, kept as evidence (§8)
-- `evaluator.py` — shared evaluation logic used for every model in §6
+`src/` is one folder per approach, plus the two things every approach shares:
 
-> **Note**: v2 and v5 (two intermediate BERT iterations) are described and reported in §8's results table, but their source code and outputs are not shipped in this repository — only the final model (v3) and one representative rejected experiment (v4) are included as runnable code.
-- `validator.py`, `analyze_errors.py`, `visualize_results.py` — QA and analysis utilities
+| Path | Role |
+|---|---|
+| `src/evaluator.py` | shared evaluation engine — every number in §6 comes from here |
+| `src/make_model_comparison.py` | renders the §6 figure from the committed predictions |
+| `src/data_pipeline/generator.py` | synthetic transcript generation (GPT-4) |
+| `src/data_pipeline/prepare_test_set.py` | 400/100 train/test split, leakage-safe |
+| `src/data_pipeline/prepare_data.py` | formats the train split for Phi-3 |
+| `src/data_pipeline/config.py` | design reference for the schema/noise rules — **not imported by anything** |
+| `src/gpt4/extractor.py` / `extractor_zeroshot.py` | GPT-4 one-shot / zero-shot baselines |
+| `src/phi3/finetune.py` / `generate_predictions.py` | Phi-3 QLoRA fine-tuning and inference |
+| `src/bert_v3/bert_classifier_v3.py` / `bert_predict_v3.py` | **final model** (§8) and its inference |
+| `src/qa/validator.py` | schema + distribution checks over the 500-sample dataset |
+| `src/*/evaluator_*.py`, `bert_evaluator_v3.py` | one thin scoring runner per model, all calling `evaluator.py` |
+
+> **What is not in this repository**: BERT iterations v2, v4 and v5 are described and reported in §8's results table, but only the final model (v3) ships as runnable code — the earlier and rejected variants, the `gpt-4o-mini` generator variant, and the 450-sample split are not included. §8's numbers for those rows are reported from the original runs and cannot be re-derived from this repository alone.
 
 ## 12. Installation & Reproducibility
 
@@ -175,7 +193,7 @@ The BERT classifier went through five documented iterations, each testing a spec
 
 ```bash
 git clone <this-repo-url>
-cd battlefield_med_nlp
+cd Tactical-NLP-Documentation-Reconstruction
 
 # Windows (PowerShell)
 python -m venv venv
@@ -200,12 +218,38 @@ OPENAI_API_KEY=your_openai_api_key_here
 
 | Component | Requires | Notes |
 |---|---|---|
-| Data generation | OpenAI API key | `Generator.py` (gpt-4o) / `Generator_additional.py` (gpt-4o-mini, cost-tracked) |
-| GPT-4 baselines | OpenAI API key | `extractor.py`, `extractor_zeroshot.py` — ~100 calls each |
-| Phi-3 fine-tuning | CUDA GPU | 4-bit quantization requires an NVIDIA GPU |
-| Phi-3 inference (no local GPU) | Google Colab | `src/Phi-3/generate_predictions.ipynb` runs inference on an already-trained adapter — a Colab-based alternative to `generate_predictions.py` |
-| BERT training | GPU recommended | `bert_classifie_v3.train()` for discovery runs, `train_production()` for the final model |
-| Evaluation | Nothing extra | `evaluator.py` is pure Python, runs on any already-generated prediction file |
+| Data generation | OpenAI API key | `src/data_pipeline/generator.py` (gpt-4o) — regenerates the 500-sample dataset from scratch |
+| GPT-4 baselines | OpenAI API key | `src/gpt4/extractor.py`, `extractor_zeroshot.py` — ~100 calls each, both default to the held-out test set |
+| Phi-3 fine-tuning | CUDA GPU | 4-bit quantization requires an NVIDIA GPU; `finetune.py` raises a clear error on CPU |
+| Phi-3 inference (no local GPU) | Google Colab | `src/phi3/generate_predictions_colab.ipynb` runs inference on an already-trained adapter — a Colab-based alternative to `generate_predictions.py` |
+| BERT training | GPU recommended | `bert_classifier_v3.train()` for discovery runs, `train_production()` for the final model |
+| BERT inference | The v3 checkpoint | `bert_predict_v3.py` needs a **complete** checkpoint — see the note below |
+| Evaluation | matplotlib only | `evaluator.py` runs on any already-generated prediction file, no GPU or API key |
+
+### Reproducing the §6 results without a GPU or API key
+
+The prediction files for all four models are committed, so the entire evaluation
+layer re-runs offline:
+
+```bash
+python src/gpt4/evaluator_baseline.py      # GPT-4 one-shot
+python src/gpt4/evaluator_zeroshot.py      # GPT-4 zero-shot
+python src/phi3/evaluator_finetuned.py     # Phi-3 QLoRA
+python src/bert_v3/bert_evaluator_v3.py    # AlephBERT v3 (final)
+python src/make_model_comparison.py        # regenerate the §6 figure
+```
+
+Each script writes its own `data/final_scored_dataset_*.json` and its own
+subfolder under `reports/confusion_matrices/`, and prints the §6 row for that
+model. All scripts resolve their paths relative to the repository root, so they
+can be launched from any working directory.
+
+> **Checkpoint caveat**: `bert-battlefield-classifier-v3-production/` ships only
+> `config.json`, `heads.pt` and `label_vocab.json`. The encoder weights
+> (`model.safetensors`) and the tokenizer files are missing, so
+> `bert_predict_v3.py` cannot load the final model from this repository as-is —
+> retrain with `train_production()` to recreate a loadable checkpoint. The
+> committed BERT *predictions* are unaffected and re-score correctly.
 
 ## 13. Future Work
 

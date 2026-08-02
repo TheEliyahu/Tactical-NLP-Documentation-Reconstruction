@@ -1,0 +1,15 @@
+# Normalize line endings in the repo. Three files were committed with CRLF
+# (src/evaluator.py, src/data_pipeline/config.py, and the scored JSON outputs),
+# which made regenerated files show up as a whole-file diff even when the
+# content was byte-identical.
+* text=auto eol=lf
+
+# Binary artifacts — never touch these.
+*.png   binary
+*.pptx  binary
+*.docx  binary
+*.pdf   binary
+*.pt    binary
+*.pth   binary
+*.bin   binary
+*.safetensors binary
