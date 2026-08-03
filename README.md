@@ -223,7 +223,7 @@ OPENAI_API_KEY=your_openai_api_key_here
 | Phi-3 fine-tuning | CUDA GPU | 4-bit quantization requires an NVIDIA GPU; `finetune.py` raises a clear error on CPU |
 | Phi-3 inference (no local GPU) | Google Colab | `src/phi3/generate_predictions_colab.ipynb` runs inference on an already-trained adapter — a Colab-based alternative to `generate_predictions.py` |
 | BERT training | GPU recommended | `bert_classifier_v3.train()` for discovery runs, `train_production()` for the final model |
-| BERT inference | The v3 checkpoint | `bert_predict_v3.py` needs a **complete** checkpoint — see the note below |
+| BERT inference | The v3 checkpoint | `bert_predict_v3.py` needs `model.safetensors` from OneDrive — see the note below |
 | Evaluation | matplotlib only | `evaluator.py` runs on any already-generated prediction file, no GPU or API key |
 
 ### Reproducing the §6 results without a GPU or API key
@@ -244,12 +244,13 @@ subfolder under `reports/confusion_matrices/`, and prints the §6 row for that
 model. All scripts resolve their paths relative to the repository root, so they
 can be launched from any working directory.
 
-> **Checkpoint caveat**: `bert-battlefield-classifier-v3-production/` ships only
-> `config.json`, `heads.pt` and `label_vocab.json`. The encoder weights
-> (`model.safetensors`) and the tokenizer files are missing, so
-> `bert_predict_v3.py` cannot load the final model from this repository as-is —
-> retrain with `train_production()` to recreate a loadable checkpoint. The
-> committed BERT *predictions* are unaffected and re-score correctly.
+> **Checkpoint note**: `bert-battlefield-classifier-v3-production/` ships `config.json`,
+> `heads.pt`, `label_vocab.json`, and the tokenizer files directly in this repo. The
+> encoder weights (`model.safetensors`, ~440MB — too large for a standard GitHub push)
+> are hosted separately: [download from OneDrive](https://hitacil-my.sharepoint.com/:u:/g/personal/eliti_my_hit_ac_il/IQDdXje_6zJjT4NRDI3Km6sGAWoUco4xQVVXwrSAfrAY47U?e=R5dNEf).
+> Place the downloaded file directly in `bert-battlefield-classifier-v3-production/`
+> before running `bert_predict_v3.py`. The committed BERT predictions and scores
+> (§6) are unaffected either way — they were already generated from this checkpoint.
 
 ## 13. Future Work
 
