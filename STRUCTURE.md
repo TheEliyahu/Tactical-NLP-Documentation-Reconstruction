@@ -105,14 +105,13 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 
 ## Notes
 
-- **The v3 checkpoint is still incomplete.** `bert-battlefield-classifier-v3-production/`
-  has `config.json`, `heads.pt`, `label_vocab.json` and now `tokenizer_config.json`,
-  but is still missing the tokenizer's vocabulary file (`tokenizer.json`, needed by
-  `AutoTokenizer.from_pretrained`) and the encoder weights (`model.safetensors`,
-  needed by `AutoModel.from_pretrained`). `bert_predict_v3.py` therefore still
-  cannot load the final model from a fresh clone; retraining with
-  `train_production()` recreates a loadable checkpoint. The committed BERT
-  predictions and scores are unaffected.
+- **`model.safetensors` (the BERT encoder weights, ~440MB) is hosted outside the repo** —
+  too large for a standard GitHub push. [Download from OneDrive](https://hitacil-my.sharepoint.com/:u:/g/personal/eliti_my_hit_ac_il/IQDdXje_6zJjT4NRDI3Km6sGAWoUco4xQVVXwrSAfrAY47U?e=R5dNEf)
+  and place it in `bert-battlefield-classifier-v3-production/` before running
+  `bert_predict_v3.py`. Everything else in that folder (`config.json`, `heads.pt`,
+  `label_vocab.json`, `tokenizer.json`, `tokenizer_config.json`) ships directly in
+  the repo, as do the model's predictions and scores in `data/` — those don't
+  require the weights file at all.
 - Earlier BERT iterations (v2, v4, v5), the `gpt-4o-mini` generator variant and
   the 450-sample split are documented with results in `README.md` §8 but are not
   included here — only the final model (v3) ships as runnable code.
