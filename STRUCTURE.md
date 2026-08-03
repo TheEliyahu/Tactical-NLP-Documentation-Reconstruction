@@ -13,11 +13,12 @@ Casualty Documentation Reconstruction**. Full methodology and results: see
 ├── requirements.txt
 ├── MilitaryMedicine_1.docx                       # background reading, not part of the pipeline
 │
-├── bert-battlefield-classifier-v3-production/    # final BERT checkpoint — INCOMPLETE, see Notes
+├── bert-battlefield-classifier-v3-production/    # final BERT checkpoint — see Notes
 │   ├── config.json
 │   ├── heads.pt
 │   ├── label_vocab.json
-│   └── tokenizer_config.json     # tokenizer.json / model.safetensors still missing
+│   ├── tokenizer.json
+│   └── tokenizer_config.json     # model.safetensors hosted on OneDrive, see Notes
 │
 ├── lora-battlefield-model/                       # Phi-3 + QLoRA adapter (63.10% accuracy)
 │   └── checkpoint-100/
